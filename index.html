@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopNexa — International E-Commerce Platform</title>
+    <style>
+        :root {
+            --navy-dark: #080D1A;
+            --navy-header: #0F172A;
+            --gold: #F59E0B;
+            --gold-hover: #D97706;
+            --bg-light: #F8FAFC;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --danger: #EF4444;
+            --success: #10B981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
+
+        .top-bar { background: var(--navy-dark); color: #94A3B8; font-size: 12px; padding: 8px 5%; display: flex; justify-content: space-between; align-items: center; }
+        header { background: var(--navy-header); color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .logo { font-size: 24px; font-weight: 800; color: white; text-decoration: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .logo span { color: var(--gold); }
+        
+        .search-box { display: flex; flex: 1; max-width: 500px; background: white; border-radius: 6px; overflow: hidden; }
+        .search-box input { flex: 1; padding: 10px 15px; border: none; outline: none; font-size: 14px; }
+        .search-box button { background: var(--gold); border: none; padding: 0 15px; cursor: pointer; font-weight: bold; }
+
+        .header-actions { display: flex; gap: 20px; align-items: center; }
+        .action-btn { background: none; border: none; color: white; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .badge { background: var(--gold); color: var(--navy-dark); font-size: 11px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .hero { background: radial-gradient(circle at 70% 50%, #1E293B 0%, var(--navy-dark) 100%); color: white; padding: 60px 5%; min-height: 380px; display: flex; align-items: center; justify-content: space-between; }
+        .hero-title { font-size: 42px; font-weight: 800; line-height: 1.1; margin-bottom: 15px; }
+        .hero-title span { color: var(--gold); }
+        .btn-gold { background: var(--gold); color: var(--navy-dark); padding: 12px 28px; font-weight: 700; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; display: inline-block; transition: 0.2s; }
+        .btn-gold:hover { background: var(--gold-hover); }
+
+        .container { padding: 40px 5%; flex: 1; }
+        .section-title { font-size: 22px; font-weight: 800; margin-bottom: 20px; color: var(--navy-header); }
+        .grid-6 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        
+        .product-card { background: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; position: relative; display: flex; flex-direction: column; cursor: pointer; }
+        .badge-discount { position: absolute; top: 10px; left: 10px; background: var(--danger); color: white; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px; }
+        .product-img { width: 100%; height: 160px; object-fit: contain; margin-bottom: 10px; border-radius: 4px; }
+        .product-name { font-size: 14px; font-weight: 600; margin-bottom: 5px; height: 38px; overflow: hidden; }
+        .product-price { font-size: 16px; font-weight: 800; color: var(--navy-header); }
+        .old-price { font-size: 12px; color: var(--text-muted); text-decoration: line-through; margin-left: 5px; }
+
+        .product-detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background: white; padding: 30px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .main-detail-img { width: 100%; height: 350px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-color); }
+        .thumb-gallery { display: flex; gap: 10px; margin-top: 10px; }
+        .thumb-img { width: 60px; height: 60px; object-fit: contain; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
+
+        .variant-selector { display: flex; gap: 10px; margin: 15px 0; }
+        .variant-opt { padding: 8px 16px; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .variant-opt.selected { border-color: var(--gold); background: #FEF3C7; color: var(--navy-dark); }
+        .variant-opt.disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; background: #F1F5F9; }
+
+        .checkout-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; outline: none; }
+        
+        .payment-option { border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .payment-option.disabled { opacity: 0.5; cursor: not-allowed; background: #F1F5F9; }
+        .gateway-badge { font-size: 10px; background: #E2E8F0; padding: 2px 6px; border-radius: 4px; margin-left: auto; }
+
+        .admin-layout { display: grid; grid-template-columns: 220px 1fr; gap: 20px; min-height: 80vh; }
+        .admin-sidebar { background: var(--navy-header); color: white; padding: 20px; border-radius: 8px; }
+        .admin-menu { list-style: none; margin-top: 20px; }
+        .admin-menu li { padding: 10px; font-size: 14px; cursor: pointer; border-radius: 4px; margin-bottom: 5px; }
+        .admin-menu li:hover, .admin-menu li.active { background: var(--gold); color: var(--navy-dark); font-weight: bold; }
+        
+        .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .stat-card h3 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+        .stat-card p { font-size: 24px; font-weight: 800; color: var(--navy-header); margin-top: 5px; }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        footer { background: var(--navy-dark); color: #94A3B8; text-align: center; padding: 25px; font-size: 13px; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div>USD ($) | Free Global Shipping on Orders Over $50</div>
+        <div>Support: WhatsApp +8801700000000 | Telegram @shopnexa_official</div>
+    </div>
+
+    <header>
+        <a class="logo" onclick="showView('home-view')">🛍️ Shop<span>Nexa</span></a>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search T-Shirt, Headphones..." onkeyup="handleSearch()">
+            <button>🔍</button>
+        </div>
+
+        <div class="header-actions">
+            <button class="action-btn" onclick="alert('Google Auth Endpoint Ready')">🔐 Login</button>
+            <button class="action-btn" onclick="showView('orders-view')">📦 My Orders</button>
+            <button class="action-btn" onclick="showView('cart-view')">
+                🛒 Cart <span class="badge" id="cartBadge">0</span>
+            </button>
+            <button class="action-btn" style="color:var(--gold)" onclick="showView('admin-view')">⚙️ Admin</button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div id="home-view" class="view-section active">
+            <section class="hero">
+                <div>
+                    <h1 class="hero-title">Shop Smart.<br><span>Live Better.</span></h1>
+                    <p style="color:#94A3B8; margin-bottom: 20px;">Discover quality products with simple checkout and global USD pricing.</p>
+                    <button class="btn-gold" onclick="document.getElementById('catalog').scrollIntoView()">Shop Now →</button>
+                </div>
+            </section>
+
+            <div id="catalog" style="margin-top: 40px;">
+                <h2 class="section-title">Featured Products</h2>
+                <div class="grid-6" id="productGrid"></div>
+            </div>
+        </div>
+
+        <div id="product-detail-view" class="view-section">
+            <div class="product-detail-layout" id="productDetailContainer"></div>
+        </div>
+
+        <div id="cart-view" class="view-section">
+            <h2 class="section-title">Your Shopping Cart</h2>
+            <div id="cartItemsList" style="background:white; padding:20px; border-radius:8px; border:1px solid var(--border-color);"></div>
+            <div style="margin-top:20px; text-align:right;">
+                <h3>Total: <span id="cartTotalSum">$0.00</span></h3>
+                <button class="btn-gold" style="margin-top:10px;" onclick="showView('checkout-view')">Proceed to Checkout →</button>
+            </div>
+        </div>
+
+        <div id="checkout-view" class="view-section">
+            <h2 class="section-title">Checkout</h2>
+            <div class="checkout-layout">
+                <form id="checkoutForm" onsubmit="processCheckout(event)" style="background:white; padding:20px; border-radius:8px; border:1px solid var(--border-color);">
+                    <h3>1. Shipping Information</h3>
+                    <div class="form-group"><label>Full Name</label><input type="text" id="custName" required></div>
+                    <div class="form-group"><label>Email Address</label><input type="email" id="custEmail" required></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>Country</label>
+                            <select id="custCountry">
+                                <option value="USA">United States (+1)</option>
+                                <option value="BGD">Bangladesh (+880)</option>
+                                <option value="GBR">United Kingdom (+44)</option>
+                                <option value="CAN">Canada (+1)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Phone Number</label><input type="text" id="custPhone" placeholder="+1..." required></div>
+                    </div>
+                    <div class="form-group"><label>Full Address</label><input type="text" id="custAddress" required></div>
+
+                    <h3 style="margin-top:20px; margin-bottom:10px;">2. Payment Method</h3>
+                    <div class="payment-option">
+                        <input type="radio" name="payment" value="card" id="payCard" checked>
+                        <label for="payCard">💳 Visa / Mastercard</label>
+                        <span class="gateway-badge">Gateway Not Connected</span>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" name="payment" value="bkash" id="payBkash">
+                        <label for="payBkash">📱 bKash Merchant</label>
+                        <span class="gateway-badge">Gateway Not Connected</span>
+                    </div>
+                    <div class="payment-option disabled">
+                        <input type="radio" name="payment" disabled>
+                        <label>🏦 Bank Transfer</label>
+                        <span class="gateway-badge" style="background:#FEE2E2; color:red;">Disabled</span>
+                    </div>
+
+                    <button type="submit" class="btn-gold" style="width:100%; margin-top:15px;">Confirm Order</button>
+                </form>
+                
+                <div style="background:white; padding:20px; border-radius:8px; border:1px solid var(--border-color); height:fit-content;">
+                    <h3>Order Summary</h3>
+                    <div id="checkoutSummary" style="margin:15px 0;"></div>
+                    <hr style="margin:10px 0;">
+                    <h4>Total USD: <span id="checkoutTotal">$0.00</span></h4>
+                </div>
+            </div>
+        </div>
+
+        <div id="orders-view" class="view-section">
+            <h2 class="section-title">My Orders</h2>
+            <div id="myOrdersContainer"></div>
+        </div>
+
+        <div id="admin-view" class="view-section">
+            <div class="admin-layout">
+                <div class="admin-sidebar">
+                    <h3 style="color:var(--gold);">ShopNexa Admin</h3>
+                    <ul class="admin-menu">
+                        <li class="active" onclick="showAdminTab('dash')">📊 Dashboard</li>
+                        <li onclick="showAdminTab('products')">📦 Products</li>
+                        <li onclick="showAdminTab('orders')">🧾 Orders</li>
+                        <li onclick="showAdminTab('gateways')">💳 Payment Settings</li>
+                    </ul>
+                </div>
+                <div class="admin-body">
+                    <div id="admin-tab-dash">
+                        <div class="stat-cards">
+                            <div class="stat-card"><h3>Total Products</h3><p id="admTotalProd">2</p></div>
+                            <div class="stat-card"><h3>Total Orders</h3><p id="admTotalOrd">0</p></div>
+                            <div class="stat-card"><h3>Total Revenue</h3><p id="admRevenue">$0.00</p></div>
+                            <div class="stat-card"><h3>System Status</h3><p style="font-size:16px; color:var(--success);">Active</p></div>
+                        </div>
+                    </div>
+                    <div id="admin-tab-products" style="display:none;">
+                        <h3>Product Inventory & Variant Control</h3>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Admin panel allows editing variants, setting discounts, and blocking items.</p>
+                        <div id="adminProductTable"></div>
+                    </div>
+                    <div id="admin-tab-orders" style="display:none;">
+                        <h3>Customer Orders</h3>
+                        <div id="adminOrdersTable"></div>
+                    </div>
+                    <div id="admin-tab-gateways" style="display:none;">
+                        <h3>Payment Gateway Toggles</h3>
+                        <div style="background:white; padding:20px; border-radius:8px; border:1px solid var(--border-color);">
+                            <label><input type="checkbox" checked disabled> Visa / Mastercard (UI Enabled / API Pending)</label><br><br>
+                            <label><input type="checkbox" checked disabled> bKash Merchant (UI Enabled / API Pending)</label><br><br>
+                            <label><input type="checkbox" disabled> PayPal (Disabled)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 ShopNexa Platform. Scalable Full-Stack E-Commerce Architecture.</p>
+    </footer>
+
+    <script>
+        let appState = {
+            products: [
+                {
+                    id: 1,
+                    name: "Premium Cotton T-Shirt",
+                    description: "Ultra-soft 100% combed cotton classic crew neck tee.",
+                    price: 29.99,
+                    oldPrice: 39.99,
+                    discount: 25,
+                    rating: 4.8,
+                    images: ["https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800", "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800"],
+                    variants: [
+                        { color: "Black", size: "M", stock: 15, is_blocked: false },
+                        { color: "Black", size: "L", stock: 5, is_blocked: false },
+                        { color: "White", size: "M", stock: 0, is_blocked: false },
+                        { color: "White", size: "L", stock: 8, is_blocked: true }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: "Wireless Headphones",
+                    description: "High-fidelity audio with active noise cancellation.",
+                    price: 99.99,
+                    oldPrice: 124.99,
+                    discount: 20,
+                    rating: 4.9,
+                    images: ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800"],
+                    variants: [
+                        { color: "Black", size: "Standard", stock: 25, is_blocked: false }
+                    ]
+                }
+            ],
+            cart: [],
+            orders: [],
+            selectedProduct: null,
+            selectedColor: null,
+            selectedSize: null
+        };
+
+        function showView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            if(viewId === 'cart-view') renderCart();
+            if(viewId === 'checkout-view') renderCheckout();
+            if(viewId === 'orders-view') renderOrders();
+            if(viewId === 'admin-view') renderAdmin();
+            window.scrollTo(0,0);
+        }
+
+        function renderProducts(items) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = items.map(p => `
+                <div class="product-card" onclick="openProductDetails(${p.id})">
+                    <span class="badge-discount">${p.discount}% OFF</span>
+                    <img src="${p.images[0]}" class="product-img">
+                    <div class="product-name">${p.name}</div>
+                    <div style="color:var(--gold); font-size:12px; margin-bottom:5px;">★★★★★ ${p.rating}</div>
+                    <div>
+                        <span class="product-price">$${p.price.toFixed(2)}</span>
+                        <span class="old-price">$${p.oldPrice.toFixed(2)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openProductDetails(id) {
+            const p = appState.products.find(x => x.id === id);
+            appState.selectedProduct = p;
+            appState.selectedColor = p.variants[0].color;
+            appState.selectedSize = p.variants[0].size;
+
+            const container = document.getElementById('productDetailContainer');
+            const colors = [...new Set(p.variants.map(v => v.color))];
+            const sizes = [...new Set(p.variants.map(v => v.size))];
+
+            container.innerHTML = `
+                <div>
+                    <img src="${p.images[0]}" id="mainDetImg" class="main-detail-img">
+                    <div class="thumb-gallery">
+                        ${p.images.map(img => `<img src="${img}" class="thumb-img" onclick="document.getElementById('mainDetImg').src='${img}'">`).join('')}
+                    </div>
+                </div>
+                <div>
+                    <h2>${p.name}</h2>
+                    <p style="color:var(--text-muted); margin: 10px 0;">${p.description}</p>
+                    <h3 style="color:var(--navy-header); font-size:24px;">$${p.price.toFixed(2)} <span class="old-price">$${p.oldPrice.toFixed(2)}</span></h3>
+                    
+                    <div style="margin-top:20px;">
+                        <label><strong>Select Color:</strong></label>
+                        <div class="variant-selector">
+                            ${colors.map(c => `<div class="variant-opt ${c === appState.selectedColor ? 'selected' : ''}" onclick="selectColor('${c}')">${c}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label><strong>Select Size:</strong></label>
+                        <div class="variant-selector" id="sizeSelector">
+                            ${sizes.map(s => {
+                                const v = p.variants.find(x => x.color === appState.selectedColor && x.size === s);
+                                const disabled = !v || v.is_blocked || v.stock === 0;
+                                return `<div class="variant-opt ${s === appState.selectedSize ? 'selected' : ''} ${disabled ? 'disabled' : ''}" 
+                                             onclick="${disabled ? '' : `selectSize('${s}')`}">${s} ${disabled ? '(Out)' : ''}</div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <button class="btn-gold" style="width:100%; margin-top:20px;" onclick="addToCart()">Add to Cart 🛒</button>
+                </div>
+            `;
+            showView('product-detail-view');
+        }
+
+        function selectColor(color) {
+            appState.selectedColor = color;
+            openProductDetails(appState.selectedProduct.id);
+        }
+
+        function selectSize(size) {
+            appState.selectedSize = size;
+            openProductDetails(appState.selectedProduct.id);
+        }
+
+        function addToCart() {
+            const p = appState.selectedProduct;
+            const variant = p.variants.find(v => v.color === appState.selectedColor && v.size === appState.selectedSize);
+            
+            if (!variant || variant.stock === 0 || variant.is_blocked) {
+                alert("Selected variant is out of stock or unavailable.");
+                return;
+            }
+
+            appState.cart.push({
+                productId: p.id,
+                name: p.name,
+                price: p.price,
+                color: appState.selectedColor,
+                size: appState.selectedSize,
+                quantity: 1
+            });
+
+            document.getElementById('cartBadge').innerText = appState.cart.length;
+            alert("Added to cart successfully!");
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsList');
+            if(appState.cart.length === 0) {
+                container.innerHTML = "<p>Your cart is empty.</p>";
+                document.getElementById('cartTotalSum').innerText = "$0.00";
+                return;
+            }
+            let total = 0;
+            container.innerHTML = appState.cart.map((item) => {
+                total += item.price * item.quantity;
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #E2E8F0; padding-bottom:10px;">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            <small>Variant: ${item.color} / ${item.size}</small>
+                        </div>
+                        <div>$${item.price.toFixed(2)} x ${item.quantity}</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('cartTotalSum').innerText = `$${total.toFixed(2)}`;
+        }
+
+        function renderCheckout() {
+            const container = document.getElementById('checkoutSummary');
+            let total = 0;
+            container.innerHTML = appState.cart.map(item => {
+                total += item.price * item.quantity;
+                return `<div><small>${item.name} (${item.color}/${item.size}) x${item.quantity}</small></div>`;
+            }).join('');
+            document.getElementById('checkoutTotal').innerText = `$${total.toFixed(2)}`;
+        }
+
+        function processCheckout(e) {
+            e.preventDefault();
+            if(appState.cart.length === 0) return alert("Cart is empty!");
+            
+            const orderId = "SN" + Math.floor(10000000 + Math.random() * 90000000);
+            const total = appState.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+
+            const newOrder = {
+                orderId,
+                customer: document.getElementById('custName').value,
+                email: document.getElementById('custEmail').value,
+                total,
+                status: 'Confirmed',
+                date: new Date().toLocaleDateString()
+            };
+
+            appState.orders.push(newOrder);
+            appState.cart = [];
+            document.getElementById('cartBadge').innerText = "0";
+
+            alert(`Order Placed Successfully!\n\nOrder ID: #${orderId}\nPayment Gateway Status: Pending Merchant Integration`);
+            showView('orders-view');
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('myOrdersContainer');
+            if(appState.orders.length === 0) {
+                container.innerHTML = "<p>No orders placed yet.</p>";
+                return;
+            }
+            container.innerHTML = appState.orders.map(o => `
+                <div style="background:white; padding:15px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:10px;">
+                    <strong>Order #${o.orderId}</strong> — Total: $${o.total.toFixed(2)}<br>
+                    <small>Date: ${o.date} | Status: <span style="color:var(--success)">${o.status}</span></small>
+                </div>
+            `).join('');
+        }
+
+        function renderAdmin() {
+            document.getElementById('admTotalOrd').innerText = appState.orders.length;
+            const rev = appState.orders.reduce((s, o) => s + o.total, 0);
+            document.getElementById('admRevenue').innerText = `$${rev.toFixed(2)}`;
+        }
+
+        function showAdminTab(tab) {
+            document.querySelectorAll('.admin-body > div').forEach(el => el.style.display = 'none');
+            document.getElementById(`admin-tab-${tab}`).style.display = 'block';
+        }
+
+        function handleSearch() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = appState.products.filter(p => p.name.toLowerCase().includes(q));
+            renderProducts(filtered);
+        }
+
+        renderProducts(appState.products);
+    </script>
+</body>
+</html>
